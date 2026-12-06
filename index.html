@@ -62,13 +62,14 @@
       </section>
 
       <section id="tournament" class="view">
-        <div class="section-head"><div><p>각 반 대표팀이 출전하는</p><h2>8개 반 학급대항전</h2></div><div><button class="btn secondary" id="resetClassMeet">대항전 초기화</button> <button class="btn primary" id="addTournament">학급대표 등록</button></div></div>
-        <div class="meet-guide card"><div><strong>8</strong><span>전체 경기</span></div><div><strong>3</strong><span>반별 출전</span></div><div><strong>1</strong><span>반별 심판</span></div><p>매 경기 <b>3개 반 대표팀</b>이 경기하고 <b>1개 반</b>이 학생 심판을 맡습니다. 모든 반의 출전·심판 횟수가 같습니다.</p></div>
+        <div class="section-head"><div><p>8개 반이 함께하는</p><h2>학급대항전</h2></div><div><button class="btn secondary" id="resetClassMeet">대항전 초기화</button><button id="addTournament" hidden></button></div></div>
+        <div class="meet-guide card"><div><strong>8</strong><span>예선 경기</span></div><div><strong>3</strong><span>반별 출전</span></div><div><strong>1</strong><span>반별 심판</span></div><p>예선은 매 경기 <b>3개 반</b>이 출전하고 <b>1개 반</b>이 심판을 맡습니다. 승점은 <b>승 5점 · 무 3점 · 패 1점</b>이며, 예선 상위 3개 반이 결승전에 진출합니다.</p></div>
         <div class="section-head compact"><div><p>출전 3회 · 심판 1회 균등 배정</p><h2>대항전 운영표</h2></div></div>
-        <div class="card table-card meet-matrix-wrap"><table class="meet-matrix"><thead><tr><th>학급</th><th>대표 선수</th><th>1경기</th><th>2경기</th><th>3경기</th><th>4경기</th><th>5경기</th><th>6경기</th><th>7경기</th><th>8경기</th><th>승점</th><th>순위</th></tr></thead><tbody id="meetMatrixBody"></tbody></table></div>
+        <div class="card table-card meet-matrix-wrap"><table class="meet-matrix"><thead><tr><th>학급</th><th>1경기</th><th>2경기</th><th>3경기</th><th>4경기</th><th>5경기</th><th>6경기</th><th>7경기</th><th>8경기</th><th>승점</th><th>순위</th></tr></thead><tbody id="meetMatrixBody"></tbody></table></div>
         <div class="section-head compact"><div><p>8경기 결과 자동 집계</p><h2>종합 순위</h2></div></div>
-        <div class="card table-card"><table><thead><tr><th>순위</th><th>학급</th><th>대표 선수</th><th>경기</th><th>승</th><th>무</th><th>패</th><th>득점</th><th>승점</th></tr></thead><tbody id="classRankBody"></tbody></table></div>
+        <div class="card table-card"><table><thead><tr><th>순위</th><th>학급</th><th>경기</th><th>승</th><th>무</th><th>패</th><th>득점</th><th>승점</th></tr></thead><tbody id="classRankBody"></tbody></table></div>
         <div class="section-head compact"><div><p>3개 반 경기 · 학생 심판 1개 반</p><h2>경기별 점수 입력</h2></div></div><div id="tournamentGames" class="schedule-grid"></div>
+        <div class="section-head compact final-heading"><div><p>예선 상위 3개 반 진출</p><h2>결승전</h2></div></div><div id="tournamentFinal"></div>
       </section>
 
       <section id="students" class="view">
@@ -188,13 +189,17 @@
 
   <div id="meetScoreOverlay" class="meet-score-overlay" aria-hidden="true">
     <div class="meet-score-top"><div><span class="live-dot"></span><b>학급대항전 스마트 점수판</b><small id="meetScoreMatchLabel"></small></div><div class="meet-timer" id="meetTimer">10:00</div><div class="meet-top-actions"><button class="btn light" id="meetTimerToggle">시작</button><button class="btn ghost" id="meetTimerReset">초기화</button><button class="icon-btn meet-close" id="meetScoreClose" aria-label="점수판 닫기">×</button></div></div>
-    <div class="meet-score-body"><div class="meet-score-grid" id="meetScoreGrid"></div><div class="meet-score-footer"><label>경기 선택<select id="meetScoreSelect"></select></label><p>파울 팀을 누르면 나머지 두 반에 1점씩 자동으로 올라갑니다.</p><button class="btn danger" id="meetScoreEnd">경기 종료 및 결과 반영</button></div></div>
+    <div class="meet-score-body">
+      <div class="meet-score-tools"><button class="rule-timer-button five-second" data-meet-rule-timer="5"><strong id="meetFiveTimer">5초</strong><span>히팅</span></button><button class="rule-timer-button ten-second" data-meet-rule-timer="10"><strong id="meetTenTimer">10초</strong><span>세팅</span></button><button class="substitution-button" id="meetSubstitutionButton" type="button">선수 교체</button><label>효과음 <input id="meetVolumeControl" type="range" min="0" max="100" value="60"><span id="meetVolumeLabel">60%</span></label><button class="btn ghost" id="meetUndoScore">점수 되돌리기</button></div>
+      <div class="meet-rule-countdown" id="meetRuleCountdownDisplay" aria-live="assertive" hidden><span id="meetRuleCountdownLabel">히팅 제한 시간</span><strong id="meetRuleCountdownNumber">5</strong></div>
+      <div class="meet-score-grid" id="meetScoreGrid"></div><div class="meet-score-footer"><label>경기 선택<select id="meetScoreSelect"></select></label><p>점수와 타이머는 입력할 때마다 자동 저장됩니다.</p><button class="btn danger" id="meetScoreEnd">경기 종료 및 결과 반영</button></div>
+    </div>
   </div>
 
   <dialog id="modal"><form method="dialog" id="modalForm"><div class="modal-head"><h3 id="modalTitle"></h3><button value="cancel" class="icon-btn">×</button></div><div id="modalBody"></div><div class="modal-actions"><button value="cancel" class="btn secondary">취소</button><button value="default" class="btn primary" id="modalSave">저장</button></div></form></dialog>
   <div id="toast"></div>
   <div class="match-end-display" id="matchEndDisplay" hidden onclick="this.hidden=true"><strong>경기 종료</strong><span>화면을 누르면 닫힙니다</span></div>
   <div class="substitution-display" id="substitutionDisplay" hidden onclick="this.hidden=true"><strong>선수 교체 시간</strong><span>화면을 누르면 닫힙니다</span></div>
-  <script src="app.js?v=20261206-1"></script>
+  <script src="app.js?v=20261206-2"></script>
 </body>
 </html>
